@@ -1,0 +1,26 @@
+{
+  "apiService": {
+    "listen": "0.0.0.0:6340"
+  },
+  "acceptors": [
+    {
+      "type": "tcp",
+      "listen": "0.0.0.0:6341"
+    },
+    {
+      "type": "tcp",
+      "listen": "0.0.0.0:6342"
+    }
+  ],
+  "provider": {
+    "m1": {
+      "type": "memory",
+      "data": {
+        "int": 1,
+        "float": 1.2,
+        "string": "test",
+        "null": null
+      }
+    }
+  }
+}
