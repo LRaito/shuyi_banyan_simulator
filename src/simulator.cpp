@@ -104,14 +104,19 @@ int Simulator::exec()
     spdlog::info("Simulator::exec loop start");
 
     //优雅地退出循环
-    event* ev_term = evsignal_new(m_loop.base(), SIGTERM, [](evutil_socket_t, short, void* ctx) {
-        auto self = (Simulator*)ctx;
-        self->m_loop.loop_break();
-    }, this);
+    auto exit = [](evutil_socket_t, short, void* ctx) {
+        auto base = (event_base*)ctx;
+        event_base_loopbreak(base);
+    };
+
+    event ev_term {};
+    event ev_int {};
+    evsignal_assign(&ev_term, m_loop.base(), SIGTERM, exit, m_loop.base());
+    evsignal_assign(&ev_int, m_loop.base(), SIGINT, exit, m_loop.base());
+    evsignal_add(&ev_term, NULL);
+    evsignal_add(&ev_int, NULL);
 
     m_loop.loop();
-
-    event_free(ev_term);
     spdlog::info("Simulator::exec loop exit");
     return 0;
 }

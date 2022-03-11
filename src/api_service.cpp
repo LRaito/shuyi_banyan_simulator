@@ -53,7 +53,7 @@ void APIService::deinit()
 void APIService::register_api()
 {
     m_server->set_logger([](auto&& req, auto&& res) {
-        spdlog::debug("APIService logger {}: {} -> {}: {}", req.method, req.path, res.status, res.body);
+        spdlog::info("APIService logger {}: {} -> {}", req.method, req.path, res.status);
     });
 
     m_server->Get("/acceptors", [this](auto&& req, auto&& res) {
@@ -92,12 +92,12 @@ void APIService::register_api()
             {
                 datas.push_back({item.key(), item.value()});
             }
-            response_json(res, m_simulator->put_providers(req.matches[1], datas));
+            response_json(res, m_simulator->put_providers(out[0], datas));
         }
         else
         {
-            DataPair data {req.matches[2], j.at("data")};
-            response_json(res, m_simulator->put_providers_key(req.matches[1], data));
+            DataPair data {out[1], j.at("data")};
+            response_json(res, m_simulator->put_providers_key(out[0], data));
         }
     });
 

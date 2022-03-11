@@ -3,7 +3,30 @@
 
 int main(int argc, const char* argv[])
 {
-    spdlog::set_level(spdlog::level::debug);
+    const char* log_level_env = std::getenv("log_level");
+    std::string level;
+    if (log_level_env)
+    {
+        level = log_level_env;
+    }
+
+    if (level == "trace")
+    {
+        spdlog::set_level(spdlog::level::trace);
+    }
+    else if (level == "debug")
+    {
+        spdlog::set_level(spdlog::level::debug);
+    }
+    else if (level == "warn")
+    {
+        spdlog::set_level(spdlog::level::warn);
+    }
+    else if (level == "critical")
+    {
+        spdlog::set_level(spdlog::level::critical);
+    }
+
     spdlog::set_pattern("[%C/%m/%d %H:%M:%S.%e] [%t] [%^%l%$] %v");
 
     std::string config_file_path = "/usr/local/banyan/simulator/conf/simulator.json";
