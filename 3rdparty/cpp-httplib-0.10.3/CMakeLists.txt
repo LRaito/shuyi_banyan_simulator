@@ -57,8 +57,12 @@
 
 	FindPython3 requires Cmake v3.12
 	ARCH_INDEPENDENT option of write_basic_package_version_file() requires Cmake v3.14
+
+	修改内容：
+	1. 降低cmake版本要求到3.13.0
+	2. 预先执行split.py分割文件,去除python3依赖
 ]]
-cmake_minimum_required(VERSION 3.14.0 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.13.0 FATAL_ERROR)
 
 # Get the user agent and use it as a version
 # This gets the string with the user agent from the header.
@@ -140,28 +144,35 @@ endif()
 include(GNUInstallDirs)
 
 if(HTTPLIB_COMPILE)
-	# Put the split script into the build dir
-	configure_file(split.py "${CMAKE_CURRENT_BINARY_DIR}/split.py"
+	configure_file(out/httplib.h "${CMAKE_CURRENT_BINARY_DIR}/out/httplib.h"
 		COPYONLY
 	)
-	# Needs to be in the same dir as the python script
-	configure_file(httplib.h "${CMAKE_CURRENT_BINARY_DIR}/httplib.h"
+	configure_file(out/httplib.cc "${CMAKE_CURRENT_BINARY_DIR}/out/httplib.cc"
 		COPYONLY
 	)
 
+#	# Put the split script into the build dir
+#	configure_file(split.py "${CMAKE_CURRENT_BINARY_DIR}/split.py"
+#		COPYONLY
+#	)
+#	# Needs to be in the same dir as the python script
+#	configure_file(httplib.h "${CMAKE_CURRENT_BINARY_DIR}/httplib.h"
+#		COPYONLY
+#	)
+
 	# Used outside of this if-else
 	set(_INTERFACE_OR_PUBLIC PUBLIC)
-	# Brings in the Python3_EXECUTABLE path we can use.
-	find_package(Python3 REQUIRED)
-	# Actually split the file
-	# Keeps the output in the build dir to not pollute the main dir
-	execute_process(COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_BINARY_DIR}/split.py"
-		WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-		ERROR_VARIABLE _httplib_split_error
-	)
-	if(_httplib_split_error)
-		message(FATAL_ERROR "Failed when trying to split Cpp-httplib with the Python script.\n${_httplib_split_error}")
-	endif()
+#	# Brings in the Python3_EXECUTABLE path we can use.
+#	find_package(Python3 REQUIRED)
+#	# Actually split the file
+#	# Keeps the output in the build dir to not pollute the main dir
+#	execute_process(COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_BINARY_DIR}/split.py"
+#		WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+#		ERROR_VARIABLE _httplib_split_error
+#	)
+#	if(_httplib_split_error)
+#		message(FATAL_ERROR "Failed when trying to split Cpp-httplib with the Python script.\n${_httplib_split_error}")
+#	endif()
 
 	# split.py puts output in "out"
 	set(_httplib_build_includedir "${CMAKE_CURRENT_BINARY_DIR}/out")
