@@ -3,16 +3,19 @@
 
 int main(int argc, const char* argv[])
 {
-    //spdlog::set_level(spdlog::level::debug);
+    spdlog::set_level(spdlog::level::debug);
     spdlog::set_pattern("[%C/%m/%d %H:%M:%S.%e] [%t] [%^%l%$] %v");
 
-    if (argc < 2)
+    std::string config_file_path = "/usr/local/banyan/simulator/conf/simulator.json";
+    if (argc > 1)
     {
-        spdlog::error("Usage: banyan_simulator config_file");
-        return EXIT_FAILURE;
+        config_file_path = argv[1];
     }
 
     Simulator simulator;
-    simulator.load(argv[1]);
+    if(!simulator.load(config_file_path))
+    {
+        return EXIT_FAILURE;
+    }
     return simulator.exec();
 }

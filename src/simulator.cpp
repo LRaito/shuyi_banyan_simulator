@@ -22,7 +22,7 @@ Simulator::~Simulator()
 {
 }
 
-void Simulator::load(std::string config_file_path)
+bool Simulator::load(std::string config_file_path)
 {
     unload();
 
@@ -31,11 +31,13 @@ void Simulator::load(std::string config_file_path)
     if (!config.load(m_config_file_path))
     {
         spdlog::warn("Simulator::load load config file failed");
+        return false;
     }
 
     if (!m_api_service.init(config.get_api_service_config(), this))
     {
         spdlog::warn("Simulator::load init api service failed");
+        return false;
     }
 
     AcceptorFactory acceptor_factory;
@@ -77,6 +79,7 @@ void Simulator::load(std::string config_file_path)
         }
         m_provider.emplace(provider_config.first, std::move(ptr));
     }
+    return true;
 }
 
 void Simulator::reload()
@@ -99,7 +102,16 @@ void Simulator::unload()
 int Simulator::exec()
 {
     spdlog::info("Simulator::exec loop start");
+
+    //优雅地退出循环
+    event* ev_term = evsignal_new(m_loop.base(), SIGTERM, [](evutil_socket_t, short, void* ctx) {
+        auto self = (Simulator*)ctx;
+        self->m_loop.loop_break();
+    }, this);
+
     m_loop.loop();
+
+    event_free(ev_term);
     spdlog::info("Simulator::exec loop exit");
     return 0;
 }

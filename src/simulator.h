@@ -24,8 +24,9 @@ public:
     /**
      * 加载配置文件
      * @param config_file_path
+     * @return bool 配置加载结果
      */
-    void load(std::string config_file_path);
+    bool load(std::string config_file_path);
 
     /**
      * 重新加载配置文件

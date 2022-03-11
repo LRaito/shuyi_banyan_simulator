@@ -9,6 +9,8 @@
 #include "api_service.h"
 #include "string_utils.h"
 #include "spdlog/spdlog.h"
+#include "string_utils.h"
+#include "utils.h"
 
 APIService::~APIService()
 {
@@ -50,64 +52,93 @@ void APIService::deinit()
 
 void APIService::register_api()
 {
+    m_server->set_logger([](auto&& req, auto&& res) {
+        spdlog::debug("APIService logger {}: {} -> {}: {}", req.method, req.path, res.status, res.body);
+    });
+
     m_server->Get("/acceptors", [this](auto&& req, auto&& res) {
         response_json(res, m_simulator->get_acceptors());
     });
     m_server->Get("/sessions", [this](auto&& req, auto&& res) {
         response_json(res, m_simulator->get_sessions());
     });
-    m_server->Get(R"(/sessions/(\d+))", [this](auto&& req, auto&& res) {
+    m_server->Get("/sessions/(.+)", [this](auto&& req, auto&& res) {
         response_json(res, m_simulator->get_sessions(req.matches[1]));
     });
-    m_server->Get(R"(/providers)", [this](auto&& req, auto&& res) {
+    m_server->Get("/providers", [this](auto&& req, auto&& res) {
         response_json(res, m_simulator->get_providers());
     });
-    m_server->Get(R"(/providers/(\w+))", [this](auto&& req, auto&& res) {
-        response_json(res, m_simulator->get_providers(req.matches[1]));
-    });
-    m_server->Get(R"(/providers/(\w+)/(\w+))", [this](auto&& req, auto&& res) {
-        response_json(res, m_simulator->get_providers_key(req.matches[1], req.matches[2]));
-    });
-    m_server->Put(R"(/providers/(\w+))", [this](auto&& req, auto&& res) {
-        nlohmann::json j = nlohmann::json::parse(req.body);
-        std::vector<DataPair> datas;
-        for (const auto& item : j.at("data").items())
+    m_server->Get("/providers/(.+)", [this](auto&& req, auto&& res) {
+        std::vector<std::string> out;
+        StringUtils::split(req.matches[1], out, "/");
+        if(out.size() == 1)
         {
-            datas.push_back({item.key(), item.value()});
+            response_json(res, m_simulator->get_providers(out[0]));
         }
-        response_json(res, m_simulator->put_providers(req.matches[1], datas));
-    });
-    m_server->Put(R"(/providers/(\w+)/(\w+))", [this](auto&& req, auto&& res) {
-        nlohmann::json j = nlohmann::json::parse(req.body);
-        DataPair data {req.matches[2], j.at("data")};
-        response_json(res, m_simulator->put_providers_key(req.matches[1], data));
-    });
-    m_server->Delete(R"(/providers/(\w+)/(\w+))", [this](auto&& req, auto&& res) {
-        response_json(res, m_simulator->delete_providers_key(req.matches[1], req.matches[2]));
-    });
-    m_server->Post(R"(/providers/(\w+))", [this](auto&& req, auto&& res) {
-        nlohmann::json j = nlohmann::json::parse(req.body);
-        std::vector<DataPair> datas;
-        for (const auto& item : j.at("data").items())
+        else
         {
-            datas.push_back({item.key(), item.value()});
+            response_json(res, m_simulator->get_providers_key(out[0], out[1]));
         }
-        response_json(res, m_simulator->post_providers(req.matches[1], j.at("type"), datas));
     });
-    m_server->Post(R"(/providers/(\w+)/(\w+))", [this](auto&& req, auto&& res) {
+
+    m_server->Put("/providers/(.+)", [this](auto&& req, auto&& res) {
+        std::vector<std::string> out;
+        StringUtils::split(req.matches[1], out, "/");
         nlohmann::json j = nlohmann::json::parse(req.body);
-        DataPair data {req.matches[2], j.at("data")};
-        response_json(res, m_simulator->post_providers_key(req.matches[1], data));
+        if (out.size() == 1)
+        {
+            std::vector<DataPair> datas;
+            for (const auto& item : j.at("data").items())
+            {
+                datas.push_back({item.key(), item.value()});
+            }
+            response_json(res, m_simulator->put_providers(req.matches[1], datas));
+        }
+        else
+        {
+            DataPair data {req.matches[2], j.at("data")};
+            response_json(res, m_simulator->put_providers_key(req.matches[1], data));
+        }
     });
-    m_server->Delete(R"(/providers/(\w+))", [this](auto&& req, auto&& res) {
-        response_json(res, m_simulator->delete_providers(req.matches[1]));
+
+    m_server->Post("/providers/(.+)", [this](auto&& req, auto&& res) {
+      std::vector<std::string> out;
+      StringUtils::split(req.matches[1], out, "/");
+        nlohmann::json j = nlohmann::json::parse(req.body);
+        if (out.size() == 1)
+        {
+            std::vector<DataPair> datas;
+            for (const auto& item : j.at("data").items())
+            {
+                datas.push_back({item.key(), item.value()});
+            }
+            response_json(res, m_simulator->post_providers(out[0], j.at("type"), datas));
+        }
+        else
+        {
+            DataPair data {out[1], j.at("data")};
+            response_json(res, m_simulator->post_providers_key(out[0], data));
+        }
     });
-    m_server->Delete(R"(/sessions/(\w+))", [this](auto&& req, auto&& res) {
-      response_json(res, m_simulator->delete_sessions(req.matches[1]));
-    });
-    m_server->Post(R"(/action/sessions/(\w+))", [this](auto&& req, auto&& res) {
+    m_server->Post("/action/sessions/(.+)", [this](auto&& req, auto&& res) {
         nlohmann::json j = nlohmann::json::parse(req.body);
         response_json(res, m_simulator->post_action_sessions(req.matches[1], j.at("action")));
+    });
+
+    m_server->Delete("/providers/(.+)", [this](auto&& req, auto&& res) {
+      std::vector<std::string> out;
+      StringUtils::split(req.matches[1], out, "/");
+      if (out.size() == 1)
+      {
+          response_json(res, m_simulator->delete_providers(out[0]));
+      }
+      else
+      {
+          response_json(res, m_simulator->delete_providers_key(out[0], out[1]));
+      }
+    });
+    m_server->Delete("/sessions/(.+)", [this](auto&& req, auto&& res) {
+      response_json(res, m_simulator->delete_sessions(req.matches[1]));
     });
 }
 
