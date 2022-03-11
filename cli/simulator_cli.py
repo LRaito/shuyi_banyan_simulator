@@ -15,60 +15,79 @@ def response_to_json(response: requests.Response) -> dict:
 
 
 class SimulatorCli:
-    def __init__(self, url: str):
+    class Requests:
+        def __init__(self, conf: dict):
+            self.conf = conf or {
+                "timeout": 2000
+            }
+
+        def get(self, url: str, **kwargs):
+            return requests.get(url, **kwargs, **self.conf)
+
+        def put(self, url: str, **kwargs):
+            return requests.put(url, **kwargs, **self.conf)
+
+        def post(self, url: str, **kwargs):
+            return requests.post(url, **kwargs, **self.conf)
+
+        def delete(self, url: str, **kwargs):
+            return requests.delete(url, **kwargs, **self.conf)
+
+    def __init__(self, url: str, conf: dict = None):
         self.url = url
+        self.requests = self.Requests(conf)
 
     def make_url(self, interface: str, *args) -> str:
         encoded = self.url + "/" + interface
         for index in range(len(args)):
             encoded += "/"
             encoded += quote_plus(args[index])
-        return encoded
+            return encoded
 
     def get_acceptors(self) -> dict:
-        return response_to_json(requests.get(self.make_url("acceptors")))
+        return response_to_json(self.requests.get(self.make_url("acceptors")))
 
     def get_sessions(self, id: str = None) -> dict:
         if id is None:
-            return response_to_json(requests.get(self.make_url("sessions")))
+            return response_to_json(self.requests.get(self.make_url("sessions")))
         else:
-            return response_to_json(requests.get(self.make_url("sessions", id)))
+            return response_to_json(self.requests.get(self.make_url("sessions", id)))
 
     def get_providers(self, provider: str = None) -> dict:
         if provider is None:
-            return response_to_json(requests.get(self.make_url("providers")))
+            return response_to_json(self.requests.get(self.make_url("providers")))
         else:
-            return response_to_json(requests.get(self.make_url("providers", provider)))
+            return response_to_json(self.requests.get(self.make_url("providers", provider)))
 
     def get_providers_key(self, provider: str, key: str) -> dict:
-        return response_to_json(requests.get(self.make_url("providers", provider, key)))
+        return response_to_json(self.requests.get(self.make_url("providers", provider, key)))
 
     def put_providers(self, provider: str, data: dict) -> dict:
-        return response_to_json(requests.put(self.make_url("providers", provider), json={"data": data}))
+        return response_to_json(self.requests.put(self.make_url("providers", provider), json={"data": data}))
 
     def put_providers_key(self, provider: str, key: str, value) -> dict:
         return response_to_json(
-            requests.put(self.make_url("providers", provider, key), json={"data": value}))
+            self.requests.put(self.make_url("providers", provider, key), json={"data": value}))
 
     def delete_providers(self, provider: str) -> dict:
-        return response_to_json(requests.delete(self.make_url("providers", provider)))
+        return response_to_json(self.requests.delete(self.make_url("providers", provider)))
 
     def delete_providers_key(self, provider: str, key: str) -> dict:
-        return response_to_json(requests.delete(self.make_url("providers", provider, key)))
+        return response_to_json(self.requests.delete(self.make_url("providers", provider, key)))
 
     def delete_sessions(self, id: str) -> dict:
-        return response_to_json(requests.delete(self.make_url("sessions", id)))
+        return response_to_json(self.requests.delete(self.make_url("sessions", id)))
 
     def post_providers(self, provider: str, type: str, data: dict) -> dict:
-        return response_to_json(requests.post(self.make_url("providers", provider),
-                                              json={"type": type, "data": data}))
+        return response_to_json(self.requests.post(self.make_url("providers", provider),
+                                                   json={"type": type, "data": data}))
 
     def post_providers_key(self, provider: str, key: str, value) -> dict:
-        return response_to_json(requests.post(self.make_url("providers", provider, key),
-                                              json={"data": value}))
+        return response_to_json(self.requests.post(self.make_url("providers", provider, key),
+                                                   json={"data": value}))
 
     def post_action_session(self, id: str, action: str) -> dict:
-        return response_to_json(requests.post(self.make_url("actions", "sessions", id), json={"action": action}))
+        return response_to_json(self.requests.post(self.make_url("actions", "sessions", id), json={"action": action}))
 
 
 class ConsoleCli(Cmd, SimulatorCli):
@@ -101,7 +120,6 @@ function:
 
 
 if __name__ == "__main__":
-
     if len(sys.argv) < 3:
         usage()
         exit(1)
