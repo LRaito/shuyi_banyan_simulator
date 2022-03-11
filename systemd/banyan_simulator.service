@@ -1,0 +1,16 @@
+[Unit]
+Description=banyan simualtor
+After=network.target
+
+[Service]
+Type=simple
+
+WorkingDirectory=/usr/local/banyan/simulator
+ExecStart=/usr/local/banyan/simulator/banyan_simulator conf/simulator.json
+
+TimeoutStopSec=10
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -14,17 +14,22 @@ add_subdirectory(src)
 set(CMAKE_INSTALL_PREFIX /usr)
 install(TARGETS banyan_simulator
         RUNTIME DESTINATION local/banyan/simulator
-        COMPONENT banyan_simulator
+        COMPONENT app
         )
 
 install(DIRECTORY conf
         DESTINATION local/banyan/simulator
-        COMPONENT banyan_simulator
+        COMPONENT app
         )
 
 install(DIRECTORY cli
         DESTINATION local/banyan/simulator
-        COMPONENT banyan_simulator
+        COMPONENT app
+        )
+
+install(FILES systemd/banyan_simulator.service
+        DESTINATION /lib/systemd/system
+        COMPONENT app
         )
 
 # deb package
@@ -38,5 +43,5 @@ set(CPACK_DEBIAN_PACKAGE_MAINTAINER "shuyilink@gmail.com")
 set(CPACK_GENERATOR "DEB")
 set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
 set(CPACK_DEB_COMPONENT_INSTALL ON)
-set(CPACK_COMPONENTS_ALL banyan_simulator)
+set(CPACK_COMPONENTS_ALL app)
 include(CPack)
