@@ -10,10 +10,11 @@
 
 #include "event_loop.h"
 #include "api_service.h"
-#include "data_provider.h"
-#include "acceptor.h"
 #include <boost/noncopyable.hpp>
 #include <mutex>
+
+class DataProvider;
+class Acceptor;
 
 class Simulator : boost::noncopyable, public SimulatorInterface
 {

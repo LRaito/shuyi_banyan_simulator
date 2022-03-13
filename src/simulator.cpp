@@ -9,8 +9,8 @@
 #include "simulator.h"
 #include "simulator_protocol.h"
 #include "spdlog/spdlog.h"
-#include "acceptor_factory.h"
-#include "data_provider_factory.h"
+#include "acceptor/acceptor_factory.h"
+#include "data_provider/data_provider_factory.h"
 #include "utils.h"
 
 using nlohmann::json;

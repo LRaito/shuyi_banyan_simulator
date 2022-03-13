@@ -10,7 +10,7 @@
 
 #include "config.h"
 #include "event.h"
-#include "session.h"
+#include "session/session.h"
 #include <map>
 #include <memory>
 #include <boost/noncopyable.hpp>

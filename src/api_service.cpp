@@ -9,7 +9,6 @@
 #include "api_service.h"
 #include "string_utils.h"
 #include "spdlog/spdlog.h"
-#include "string_utils.h"
 #include "utils.h"
 
 APIService::~APIService()
