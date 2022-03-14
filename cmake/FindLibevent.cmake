@@ -1,2 +1,2 @@
 include(EasyFind)
-easy_find_pkg(Libevent libevent)
+easy_find(Libevent event.h libevent.a)
