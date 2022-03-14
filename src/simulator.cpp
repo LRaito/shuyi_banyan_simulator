@@ -117,6 +117,9 @@ int Simulator::exec()
     evsignal_add(&ev_int, NULL);
 
     m_loop.loop();
+
+    evsignal_del(&ev_int);
+    evsignal_del(&ev_term);
     spdlog::info("Simulator::exec loop exit");
     return 0;
 }

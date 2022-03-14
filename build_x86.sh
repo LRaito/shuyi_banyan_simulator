@@ -12,7 +12,7 @@ fi
 
 
 # old cmake
-cmake -H. -Bbuild_x86 -DCMAKE_TOOLCHAIN_FILE=cmake/gcc7_toolchain.cmake \
+cmake -H. -Bbuild_x86 -DCMAKE_TOOLCHAIN_FILE=cmake/gcc7_toolchain.cmake -DCMAKE_BUILD_TYPE=Release \
     && cd build_x86 \
     && make -j $(cat /proc/cpuinfo | grep processor | wc -l) \
     && cpack
