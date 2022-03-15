@@ -17,6 +17,18 @@
         "string": "test",
         "null": null
       }
+    },
+    "m2": {
+      "type": "python",
+      "data": {
+        "1": "expr.calc('2')+1",
+        "2": "1+2",
+        "3": "'hello'",
+        "4": "expr.set(2+2)",
+        "5": "def test():\n  expr.set(5)\n\ntest()",
+        "6": "expr.calc('$counter')",
+        "7": "expr.calc('$second')"
+      }
     }
   }
 }

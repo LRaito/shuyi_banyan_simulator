@@ -8,6 +8,7 @@
  */
 #include "data_provider_factory.h"
 #include "memory_data_provider.h"
+#include "python_data_provider.h"
 #include "spdlog/spdlog.h"
 
 std::unique_ptr<DataProvider> DataProviderFactory::create(const Config::ProviderConfig& config)
@@ -17,6 +18,10 @@ std::unique_ptr<DataProvider> DataProviderFactory::create(const Config::Provider
     if (type == "memory")
     {
         provider = std::make_unique<MemoryDataProvider>();
+    }
+    else if (type == "python")
+    {
+        provider = std::make_unique<PythonDataProvider>();
     }
     else
     {

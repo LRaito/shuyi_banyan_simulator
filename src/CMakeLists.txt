@@ -17,6 +17,8 @@ add_executable(banyan_simulator
         data_provider/data_provider_factory.h
         data_provider/memory_data_provider.cpp
         data_provider/memory_data_provider.h
+        data_provider/python_data_provider.cpp
+        data_provider/python_data_provider.h
         session/session.cpp
         session/session.h
         session/tcp_session.cpp
@@ -24,19 +26,24 @@ add_executable(banyan_simulator
         simulator.cpp
         simulator.h
         simulator_interface.h
-        utils.cpp
-        utils.h
         simulator_protocol.cpp
         simulator_protocol.h
-        )
+        utils.cpp
+        utils.h)
+
+find_package(PythonLibs 3 COMPONENTS Interpreter Development REQUIRED)
 
 target_link_libraries(banyan_simulator PUBLIC
         daqbase-common
         httplib
         nlohmann-json
         spdlog
+        pybind11::embed
+        pybind11_json
+        ${PYTHON_LIBRARIES}
         )
 
 target_include_directories(banyan_simulator PUBLIC
         ${CMAKE_CURRENT_LIST_DIR}
+        ${PYTHON_INCLUDE_DIRS}
         )

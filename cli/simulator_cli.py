@@ -42,7 +42,7 @@ class SimulatorCli:
         for index in range(len(args)):
             encoded += "/"
             encoded += quote_plus(args[index])
-            return encoded
+        return encoded
 
     def get_acceptors(self) -> dict:
         return response_to_json(self.requests.get(self.make_url("acceptors")))

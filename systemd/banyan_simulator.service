@@ -5,6 +5,7 @@ After=network.target
 [Service]
 Type=simple
 
+Environment=log_level=info
 WorkingDirectory=/usr/local/banyan/simulator
 ExecStart=/usr/local/banyan/simulator/banyan_simulator conf/simulator.json
 
