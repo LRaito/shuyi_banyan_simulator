@@ -13,6 +13,27 @@
 #include "string_utils.h"
 #include <stack>
 
+#include <chrono>
+
+class TimeChecker
+{
+public:
+    TimeChecker(std::string label)
+        : label(std::move(label))
+        , clock(std::chrono::system_clock::now())
+    {
+    }
+
+    ~TimeChecker()
+    {
+        spdlog::debug("TimeChecker {}: {}", label, std::chrono::duration_cast<std::chrono::milliseconds>((std::chrono::system_clock::now() - clock)).count());
+    }
+
+private:
+    std::string label;
+    std::chrono::system_clock::time_point clock;
+};
+
 namespace py = pybind11;
 using namespace py::literals;
 
@@ -47,6 +68,7 @@ public:
 
     py::object calc(const std::string& key)
     {
+        TimeChecker checker("calc " + key);
         if (StringUtils::starts_with(key, "$"))
         {
             return calc_inner(key);
@@ -80,21 +102,21 @@ public:
         return py::none();
     }
 
-    nlohmann::json calc_inner(const std::string& key)
+    py::object calc_inner(const std::string& key)
     {
         if (key == "$counter")
         {
-            return ++m_provider->m_counter;
+            return py::cast(++m_provider->m_counter);
         }
         else if (key == "$second")
         {
-            return time(nullptr) - m_provider->m_timestamp;
+            return py::cast(time(nullptr) - m_provider->m_timestamp);
         }
         else if (key == "$time")
         {
-            return time(nullptr);
+            return py::cast(time(nullptr));
         }
-        return nullptr;
+        return py::none();
     }
 
 private:
@@ -150,9 +172,10 @@ bool PythonDataProvider::create(const std::vector<DataPair>& datas)
 
 bool PythonDataProvider::read(std::vector<DataPair>& datas)
 {
+    TimeChecker checker("read");
     bool result = true;
     // eval python expression
-    py::scoped_interpreter guard{};
+    static py::scoped_interpreter guard{}; //太慢，只执行1次
     py::module_::import("simulator");
     auto expr_manager = new ExprManager(this);
 
