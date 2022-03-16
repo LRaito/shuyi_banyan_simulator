@@ -29,5 +29,7 @@ private:
     };
 
     std::unordered_map<std::string, Data> m_data;
-    std::unordered_map<std::string, Data> m_inner;
+
+    uint64_t m_counter;
+    uint64_t m_timestamp;
 };

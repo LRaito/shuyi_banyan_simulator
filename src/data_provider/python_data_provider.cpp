@@ -10,6 +10,7 @@
 #include "pybind11/embed.h"
 #include "pybind11_json/pybind11_json.hpp"
 #include "spdlog/spdlog.h"
+#include "string_utils.h"
 #include <stack>
 
 namespace py = pybind11;
@@ -46,12 +47,9 @@ public:
 
     py::object calc(const std::string& key)
     {
+        if (StringUtils::starts_with(key, "$"))
         {
-            auto it = m_provider->m_inner.find(key);
-            if (it != m_provider->m_inner.end())
-            {
-                return calc_inner(key, it->second);
-            }
+            return calc_inner(key);
         }
 
         const auto& it = m_provider->m_data.find(key);
@@ -82,16 +80,19 @@ public:
         return py::none();
     }
 
-    nlohmann::json calc_inner(const std::string& key, PythonDataProvider::Data& data)
+    nlohmann::json calc_inner(const std::string& key)
     {
         if (key == "$counter")
         {
-             data.value = data.value.get<int>()+1;
-             return data.value;
+            return ++m_provider->m_counter;
         }
         else if (key == "$second")
         {
-            return time(nullptr) - data.value.get<uint64_t>();
+            return time(nullptr) - m_provider->m_timestamp;
+        }
+        else if (key == "$time")
+        {
+            return time(nullptr);
         }
         return nullptr;
     }
@@ -112,8 +113,8 @@ PYBIND11_EMBEDDED_MODULE(simulator, m)
 
 bool PythonDataProvider::load(const Config::ProviderConfig& config)
 {
-    m_inner["$counter"] = {.value = 0};
-    m_inner["$second"] = {.value = time(nullptr)};
+    m_counter = 0;
+    m_timestamp = time(nullptr);
 
     try
     {

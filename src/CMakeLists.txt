@@ -47,3 +47,7 @@ target_include_directories(banyan_simulator PUBLIC
         ${CMAKE_CURRENT_LIST_DIR}
         ${PYTHON_INCLUDE_DIRS}
         )
+
+target_compile_options(banyan_simulator PUBLIC
+        -fvisibility=hidden
+        )
