@@ -18,7 +18,11 @@ class SimulatorCli:
     class Requests:
         def __init__(self, conf: dict):
             self.conf = conf or {
-                "timeout": 2000
+                "timeout": 2000,
+                "proxies": {
+                    "http": "",
+                    "https": ""
+                }
             }
 
         def get(self, url: str, **kwargs):
