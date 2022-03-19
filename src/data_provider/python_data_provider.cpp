@@ -133,6 +133,11 @@ PYBIND11_EMBEDDED_MODULE(simulator, m)
         .def("calc", &ExprManager::calc);
 }
 
+PythonDataProvider::PythonDataProvider()
+{
+    static py::scoped_interpreter guard{}; //太慢，只执行1次
+}
+
 bool PythonDataProvider::load(const Config::ProviderConfig& config)
 {
     m_counter = 0;
@@ -142,7 +147,7 @@ bool PythonDataProvider::load(const Config::ProviderConfig& config)
     {
         for (const auto& item : config.data)
         {
-            m_data.emplace(item.first, Data {item.second.get<std::string>(), nullptr});
+            m_data.emplace(item.first, Data {json_to_expr(item.second), nullptr});
         }
         return true;
     }
@@ -159,7 +164,8 @@ bool PythonDataProvider::create(const std::vector<DataPair>& datas)
     {
         for (const auto& item : datas)
         {
-            m_data[item.key].expr = item.value.get<std::string>();
+            m_data[item.key].expr = json_to_expr(item.value);
+            m_data[item.key].value = nullptr;
         }
         return true;
     }
@@ -175,7 +181,6 @@ bool PythonDataProvider::read(std::vector<DataPair>& datas)
     TimeChecker checker("read");
     bool result = true;
     // eval python expression
-    static py::scoped_interpreter guard{}; //太慢，只执行1次
     py::module_::import("simulator");
     auto expr_manager = new ExprManager(this);
 
@@ -198,14 +203,7 @@ bool PythonDataProvider::update(const std::vector<DataPair>& datas)
         }
         else
         {
-            if (item.value.is_null())
-            {
-                it->second.expr = "None";
-            }
-            else
-            {
-                it->second.expr = item.value.dump();
-            }
+            it->second.expr = json_to_expr(item.value);
         }
     }
     return result;
@@ -233,4 +231,24 @@ nlohmann::json PythonDataProvider::to_json() const
         expr.emplace(item.first, item.second.expr);
     }
     return {{"type", "python"}, {"data", data}, {"expr", expr}};
+}
+
+std::string PythonDataProvider::json_to_expr(const nlohmann::json& data)
+{
+    if (data.is_string())
+    {
+        return data.get<std::string>();
+    }
+    else if (data.is_null())
+    {
+        return "None";
+    }
+    else if (data.is_boolean())
+    {
+        return data == true ? "True" : "False";
+    }
+    else
+    {
+        return data.dump();
+    }
 }

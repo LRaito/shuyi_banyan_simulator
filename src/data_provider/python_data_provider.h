@@ -13,12 +13,16 @@
 class PythonDataProvider : public DataProvider
 {
 public:
+    PythonDataProvider();
     bool load(const Config::ProviderConfig& config) override;
     bool create(const std::vector<DataPair>& datas) override;
     bool read(std::vector<DataPair>& datas) override;
     bool update(const std::vector<DataPair>& datas) override;
     bool remove(const std::vector<std::string>& keys) override;
     nlohmann::json to_json() const override;
+
+private:
+    static std::string json_to_expr(const nlohmann::json& data);
 
 private:
     friend class ExprManager;
