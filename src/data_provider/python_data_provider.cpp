@@ -51,6 +51,11 @@ public:
         m_global.clear(); //会析构ExprManager对象
     }
 
+    bool has_error() const
+    {
+        return m_has_error;
+    }
+
     void set(const py::object& value)
     {
         m_provider->m_data[m_calc_stack.top()].value = value;
@@ -91,14 +96,17 @@ public:
                     py::exec(expr, m_global);
                 }
             }
-            catch (std::exception& e)
+            catch (py::error_already_set& e)
             {
-                spdlog::warn("PythonDataProvider ExprManager::exec key:{} exception: {}", expr, e.what());
+                spdlog::warn("PythonDataProvider ExprManager::calc key:{} exception: {}", expr, e.what());
+                m_has_error = true;
                 it->second.value = nullptr;
+                e.restore(); //不加这句error_already_set析构时阻塞
             }
             m_calc_stack.pop();
             return it->second.value;
         }
+        m_has_error = true;
         return py::none();
     }
 
@@ -116,6 +124,8 @@ public:
         {
             return py::cast(time(nullptr));
         }
+        spdlog::warn("PythonDataProvider ExprManager::calc_inner unknown inner key: " + key);
+        m_has_error = true;
         return py::none();
     }
 
@@ -123,6 +133,7 @@ private:
     PythonDataProvider* m_provider;
     py::dict m_global;
     std::stack<std::string> m_calc_stack;
+    bool m_has_error = false;
 };
 
 PYBIND11_EMBEDDED_MODULE(simulator, m)
@@ -135,7 +146,6 @@ PYBIND11_EMBEDDED_MODULE(simulator, m)
 
 PythonDataProvider::PythonDataProvider()
 {
-    static py::scoped_interpreter guard{}; //太慢，只执行1次
 }
 
 bool PythonDataProvider::load(const Config::ProviderConfig& config)
@@ -179,8 +189,7 @@ bool PythonDataProvider::create(const std::vector<DataPair>& datas)
 bool PythonDataProvider::read(std::vector<DataPair>& datas)
 {
     TimeChecker checker("read");
-    bool result = true;
-    // eval python expression
+    static py::scoped_interpreter guard{}; //太慢，只执行1次
     py::module_::import("simulator");
     auto expr_manager = new ExprManager(this);
 
@@ -188,6 +197,7 @@ bool PythonDataProvider::read(std::vector<DataPair>& datas)
     {
         item.value = expr_manager->calc(item.key);
     }
+    bool result = !expr_manager->has_error();
     expr_manager->free();
     return result;
 }

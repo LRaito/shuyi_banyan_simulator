@@ -34,6 +34,6 @@ private:
 
     std::unordered_map<std::string, Data> m_data;
 
-    uint64_t m_counter;
-    uint64_t m_timestamp;
+    uint64_t m_counter{};
+    uint64_t m_timestamp{};
 };
