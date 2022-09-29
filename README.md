@@ -18,8 +18,12 @@
 
 - 利用CLI进行调试
   - 进入cli文件夹下
-  - 执行：./simulator_cli.py IP+port 函数名
+  - 1：查询提供者的数据
+  - 执行：./simulator_cli.py IP+port 函数名get_providers + 提供者
   - exp: ./simulator_cli.py http://localhost:6340  get_providers p1
+  - 2：查询提供者的数据的变量为多少
+  - 执行：./simulator_cli.py IP+port 函数名get_providers_key + 提供者 + “变量名”
+  - exp: ./simulator_cli.py http://localhost:6340  get_providers_key cnc "程序编号"
 
 
 
