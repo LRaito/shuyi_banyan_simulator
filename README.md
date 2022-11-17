@@ -17,7 +17,7 @@
   - exp:./build/src/banyan_simulator ./conf/simulator.json 
 
 - 利用CLI进行调试
-  - 进入cli文件夹下
+  - 进入cli文件夹下: cd cli
   - 1：查询提供者的数据
   - 执行：./simulator_cli.py IP+port 函数名get_providers + 提供者
   - exp: ./simulator_cli.py http://localhost:6340  get_providers p1
@@ -31,5 +31,5 @@
 - 启动方法
   - 在banyan工程启动模拟器
   - 树莓派下打开/usr/local/banyan/simulator/conf 
-  - 启动模拟器服务 systemctl status banyan_simulator.service
+  - 启动模拟器服务 systemctl start banyan_simulator.service
   - 如果新增一个模拟器文件，可指定配置文件下的启动 ./banyan_simulator conf/simulator_.json
