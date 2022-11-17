@@ -17,13 +17,21 @@
   - exp:./build/src/banyan_simulator ./conf/simulator.json 
 
 - 利用CLI进行调试
-  - 进入cli文件夹下
-  - 执行：./simulator_cli.py IP+port 函数名
+  - 进入cli文件夹下: cd cli
+  - 1：查询提供者的数据
+  - 执行：./simulator_cli.py IP+port 函数名get_providers + 提供者
   - exp: ./simulator_cli.py http://localhost:6340  get_providers p1
+  - 2：查询提供者的数据的变量为多少
+  - 执行：./simulator_cli.py IP+port 函数名get_providers_key + 提供者 + “变量名”
+  - exp: ./simulator_cli.py http://localhost:6340  get_providers_key cnc "程序编号"
 
 
 
 ## 使用方法
 - 启动方法
+  - 在banyan工程启动模拟器
+  - 树莓派下打开/usr/local/banyan/simulator/conf 
+  - 启动模拟器服务 systemctl start banyan_simulator.service
+  - 如果新增一个模拟器文件，可指定配置文件下的启动 ./banyan_simulator conf/simulator_.json
   - 直接启动 ./banyan_simulator 配置文件路径
   - 安装后启动 systemctl start banyan_simulator，安装后默认配置文件 /usr/local/banyan/simulator/conf/simulator.json
