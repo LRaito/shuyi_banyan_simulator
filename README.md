@@ -33,3 +33,5 @@
   - 树莓派下打开/usr/local/banyan/simulator/conf 
   - 启动模拟器服务 systemctl start banyan_simulator.service
   - 如果新增一个模拟器文件，可指定配置文件下的启动 ./banyan_simulator conf/simulator_.json
+  - 直接启动 ./banyan_simulator 配置文件路径
+  - 安装后启动 systemctl start banyan_simulator，安装后默认配置文件 /usr/local/banyan/simulator/conf/simulator.json

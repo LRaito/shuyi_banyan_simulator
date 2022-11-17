@@ -1,8 +1,7 @@
 FROM --platform=$BUILDPLATFORM secretroom/banyan_build_arm:debian10 AS builder
 
 WORKDIR /project
-RUN --mount=target=. \
-    --mount=type=cache,target=/tmp/build,id="banyan_simulator_build_arm" \
+RUN --mount=target=.,rw \
     cmake -H. -B/tmp/build -DCMAKE_TOOLCHAIN_FILE=cmake/armhf_toolchain.cmake -DCMAKE_SYSROOT=/sysroot \
         && cd /tmp/build \
         && rm -rf *.deb \
@@ -10,7 +9,7 @@ RUN --mount=target=. \
         && cpack \
         && cp banyan_simulator*.deb /tmp/banyan_simulator.deb
 
-FROM debian:buster
+FROM debian:buster-20220822-slim
 
 # change to aliyun mirror
 RUN sed -i -e 's@/\(deb\|security\).debian.org/@/mirrors.aliyun.com/@g' /etc/apt/sources.list && apt update
@@ -20,7 +19,8 @@ RUN ln -fs /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && DEBIAN_FRONTEND=n
 
 WORKDIR /tmp/banyan
 RUN --mount=source=./install_runtime_deps.sh,target=./install_runtime_deps.sh \
-    ./install_runtime_deps.sh
+    ./install_runtime_deps.sh \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /tmp
 RUN --mount=from=builder,source=/tmp,target=. \
