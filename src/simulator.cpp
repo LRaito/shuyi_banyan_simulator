@@ -247,9 +247,15 @@ json Simulator::delete_providers_key(const std::string& provider, const std::str
 json Simulator::post_providers(const std::string& provider, const std::string& type, const std::vector<DataPair>& datas)
 {
     std::lock_guard<std::mutex> guard(m_mutex);
-    if (m_provider.find(provider) != m_provider.end())
+    auto it = m_provider.find(provider);
+    if (it != m_provider.end())
     {
-        return error_wrapper(409, "provider is existed");
+        if (!it->second->create(datas))
+        {
+            return error_wrapper(500, "create failed");
+        }
+        json out = it->second->to_json();
+        return result_wrapper(200, out);
     }
     Config::ProviderConfig config;
     config.name = provider;

@@ -15,7 +15,7 @@ EOF
 }
 
 
-IMAGE="193.169.200.220:5000/banyan_build_arm:debian10"
+IMAGE="192.168.129.220:5000/banyan_build_arm:debian10"
 
 if ! which docker &>/dev/null; then
     echo "Please install docker, see: https://docs.docker.com/engine/install/"

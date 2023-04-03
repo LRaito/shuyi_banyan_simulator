@@ -111,7 +111,12 @@ void APIService::register_api()
             {
                 datas.push_back({item.key(), item.value()});
             }
-            response_json(res, m_simulator->post_providers(out[0], j.at("type"), datas));
+            std::string type;
+            if (j.contains("type"))
+            {
+                j.at("type").get_to(type);
+            }
+            response_json(res, m_simulator->post_providers(out[0], type, datas));
         }
         else
         {

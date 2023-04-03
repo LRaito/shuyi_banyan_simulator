@@ -5,10 +5,10 @@ default: deb-amd64;
 image: image-armv7
 
 image-push: image-armv7 image-amd64
-	docker tag banyan_simulator:v1-armv7 193.169.200.220:5000/banyan_simulator:v1-armv7 && \
-		docker push 193.169.200.220:5000/banyan_simulator:v1-armv7 && \
-	docker tag banyan_simulator:v1-amd64 193.169.200.220:5000/banyan_simulator:v1-amd64 && \
-		docker push 193.169.200.220:5000/banyan_simulator:v1-amd64
+	docker tag banyan_simulator:v1-armv7 192.168.129.220:5000/banyan_simulator:v1-armv7 && \
+		docker push 192.168.129.220:5000/banyan_simulator:v1-armv7 && \
+	docker tag banyan_simulator:v1-amd64 192.168.129.220:5000/banyan_simulator:v1-amd64 && \
+		docker push 192.168.129.220:5000/banyan_simulator:v1-amd64
 
 
 image-armv7:
@@ -22,11 +22,11 @@ deb: deb-armv7
 
 deb-armv7:
 	rm -rf build_arm/*.deb; \
-	docker pull 193.169.200.220:5000/banyan_build_arm:debian10; \
+	docker pull 192.168.129.220:5000/banyan_build_arm:debian10; \
 	docker run -it --rm \
 		-v $(PWD):/project \
 		-u $$(id -u $(USER)):$$(id -g $(USER)) \
-		193.169.200.220:5000/banyan_build_arm:debian10 \
+		192.168.129.220:5000/banyan_build_arm:debian10 \
 		./build_arm.sh /sysroot $(DEB_CMAKEARGS)
 
 deb-amd64:
