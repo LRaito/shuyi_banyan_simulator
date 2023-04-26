@@ -23,6 +23,7 @@ public:
 
 private:
     static std::string json_to_expr(const nlohmann::json& data);
+    bool calc_all();
 
 private:
     friend class ExprManager;
@@ -30,6 +31,7 @@ private:
     {
         std::string expr;
         nlohmann::json value;
+        bool updated;
     };
 
     std::unordered_map<std::string, Data> m_data;

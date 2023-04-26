@@ -43,6 +43,10 @@ public:
     explicit ExprManager(PythonDataProvider* provider)
         : m_provider(provider)
     {
+        for(auto&& data : m_provider->m_data)
+        {
+            data.second.updated = false;
+        }
         m_global = py::dict("expr"_a = this);
     }
 
@@ -82,6 +86,11 @@ public:
         const auto& it = m_provider->m_data.find(key);
         if (it != m_provider->m_data.end())
         {
+            if (it->second.updated)
+            {
+                return it->second.value;
+            }
+
             m_calc_stack.push(key);
             const auto& expr = it->second.expr;
             try
@@ -104,6 +113,7 @@ public:
                 e.restore(); //不加这句error_already_set析构时阻塞
             }
             m_calc_stack.pop();
+            it->second.updated = true;
             return it->second.value;
         }
         m_has_error = true;
@@ -233,6 +243,8 @@ bool PythonDataProvider::remove(const std::vector<std::string>& keys)
 }
 nlohmann::json PythonDataProvider::to_json() const
 {
+    const_cast<PythonDataProvider*>(this)->calc_all();
+
     nlohmann::json data;
     nlohmann::json expr;
     for (const auto& item : m_data)
@@ -240,6 +252,7 @@ nlohmann::json PythonDataProvider::to_json() const
         data.emplace(item.first, item.second.value);
         expr.emplace(item.first, item.second.expr);
     }
+
     return {{"type", "python"}, {"data", data}, {"expr", expr}};
 }
 
@@ -261,4 +274,20 @@ std::string PythonDataProvider::json_to_expr(const nlohmann::json& data)
     {
         return data.dump();
     }
+}
+
+bool PythonDataProvider::calc_all()
+{
+    TimeChecker checker("read");
+    static py::scoped_interpreter guard{}; //太慢，只执行1次
+    py::module_::import("simulator");
+    auto expr_manager = new ExprManager(this);
+
+    for (auto& item : m_data)
+    {
+        expr_manager->calc(item.first);
+    }
+    bool result = !expr_manager->has_error();
+    expr_manager->free();
+    return result;
 }
