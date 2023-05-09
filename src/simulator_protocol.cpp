@@ -85,6 +85,11 @@ void SimulatorProtocol::process_packet(const std::string& packet)
             std::string key = j.at("key");
             send_packet(m_simulator->get_providers_key(provider, key));
         }
+        else if (cmd == "put_data")
+        {
+            std::string provider = j.at("provider");
+            send_packet(m_simulator->put_providers_key(provider, DataPair{j.at("key"), j.at("data")}));
+        }
         else if (cmd == "put_datas")
         {
             std::string provider = j.at("provider");

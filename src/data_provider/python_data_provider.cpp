@@ -278,16 +278,11 @@ std::string PythonDataProvider::json_to_expr(const nlohmann::json& data)
 
 bool PythonDataProvider::calc_all()
 {
-    TimeChecker checker("read");
-    static py::scoped_interpreter guard{}; //太慢，只执行1次
-    py::module_::import("simulator");
-    auto expr_manager = new ExprManager(this);
-
-    for (auto& item : m_data)
+    std::vector<DataPair> datas;
+    datas.reserve(m_data.size());
+    for (auto&& data : m_data)
     {
-        expr_manager->calc(item.first);
+        datas.emplace_back(DataPair{.key = data.first, .value = nullptr});
     }
-    bool result = !expr_manager->has_error();
-    expr_manager->free();
-    return result;
+    return read(datas);
 }
