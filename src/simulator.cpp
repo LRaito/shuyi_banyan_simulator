@@ -48,7 +48,7 @@ bool Simulator::load(std::string config_file_path)
         if (!ptr)
         {
             spdlog::warn("Simulator::load create acceptor '{}' failed", acceptor_config.type);
-            continue;
+            return false;
         }
         ptr->set_on_session_added([this](Session* session) {
             auto protocol = std::make_shared<SimulatorProtocol>(this, session->get_id());
@@ -75,7 +75,7 @@ bool Simulator::load(std::string config_file_path)
         if (!ptr)
         {
             spdlog::warn("Simulator::load create provider '{}' failed", provider_config.first);
-            continue;
+            return false;
         }
         m_provider.emplace(provider_config.first, std::move(ptr));
     }

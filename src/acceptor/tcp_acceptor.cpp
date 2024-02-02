@@ -50,6 +50,11 @@ bool TcpAcceptor::init(event_base* base, const Config::AcceptorConfig& config)
     //创建监听服务器
     m_evl = evconnlistener_new_bind(base, listen_cb, this, LEV_OPT_CLOSE_ON_FREE | LEV_OPT_REUSEABLE, -1,
                                     (struct sockaddr*)&serv_addr, sizeof(serv_addr));
+    if (!m_evl)
+    {
+        spdlog::error("TcpAcceptor::init create listener failed, {}", strerror(errno));
+        return false;
+    }
     m_base = base;
     spdlog::info("TcpAcceptor::init listen on {}:{}", m_host_name, m_port);
     return true;

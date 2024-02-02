@@ -33,7 +33,16 @@ bool APIService::init(const Config::ApiServiceConfig& config, SimulatorInterface
         return false;
     }
     start_listen_thread(seps[0], std::stoul(seps[1]));
-    return true;
+
+    for (int i = 0; i < 30; ++i)
+    {
+        if (m_server->is_running())
+        {
+            return true;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+    return false;
 }
 
 void APIService::deinit()
