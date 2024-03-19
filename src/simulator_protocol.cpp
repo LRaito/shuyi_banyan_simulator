@@ -88,7 +88,7 @@ void SimulatorProtocol::process_packet(const std::string& packet)
         else if (cmd == "put_data")
         {
             std::string provider = j.at("provider");
-            send_packet(m_simulator->put_providers_key(provider, DataPair{j.at("key"), j.at("data")}));
+            send_packet(m_simulator->post_providers_key(provider, DataPair{j.at("key"), j.at("data")}));
         }
         else if (cmd == "put_datas")
         {
@@ -98,7 +98,7 @@ void SimulatorProtocol::process_packet(const std::string& packet)
             {
                 pairs.push_back({item.key(), item.value()});
             }
-            send_packet(m_simulator->put_providers(provider, pairs));
+            send_packet(m_simulator->post_providers(provider, {}, pairs));
         }
         else
         {
