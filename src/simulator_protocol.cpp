@@ -98,7 +98,7 @@ void SimulatorProtocol::process_packet(const std::string& packet)
             {
                 pairs.push_back({item.key(), item.value()});
             }
-            send_packet(m_simulator->post_providers(provider, {}, pairs));
+            send_packet(m_simulator->post_providers(provider, "python", pairs));
         }
         else
         {
