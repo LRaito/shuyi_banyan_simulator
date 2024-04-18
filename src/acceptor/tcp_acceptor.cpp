@@ -70,7 +70,7 @@ void TcpAcceptor::listen_error_cb(struct evconnlistener *listener, void* ptr)
     TcpAcceptor* acceptor = static_cast<TcpAcceptor*>(ptr);
     // libevent call after 5s
     Timer::single_shot(acceptor->m_base, 5000, [acceptor]{
-        acceptor->start_listen();
+        assert(acceptor->start_listen());
     });
 }
 
