@@ -20,6 +20,8 @@ public:
 
 private:
     static void listen_cb(struct evconnlistener *listener, evutil_socket_t sock, struct sockaddr *addr, int len, void *ptr);
+    static void listen_error_cb(struct evconnlistener *listener, void* ptr);
+    bool start_listen();
 
 private:
     event_base* m_base = nullptr;
