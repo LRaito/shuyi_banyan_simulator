@@ -610,6 +610,43 @@
         "显影2温度": "expr.calc('$second')%230",
         "显影3温度": "expr.calc('$second')%240"
       }
+    },
+    "gulaite": {
+      "type": "python",
+      "data": {
+        "tick": "expr.calc('$second')%45",
+        "state": "tick = expr.calc('tick')\nexpr.set(0 if tick < 30 else 1 if tick < 35 else 2 if tick < 40 else 3)",
+        "state_str": "['加工','空转','故障','停机'][expr.calc('state')]",
+        "is_working": "state = expr.calc('state')\nexpr.set(state == 0 or state == 1)",
+        "is_stop": "state = expr.calc('state')\nexpr.set(state == 2 or state == 3)",
+        "不良品数": "expr.calc('$second')//150//4",
+        "反应釜温度": "state = expr.calc('state')\nexpr.set([70.0, 80.0, 85.0, 90.0][state] + (expr.calc('$second') % 10) * 0.1)",
+        "反应釜液位": "tick = expr.calc('tick')\nexpr.set(tick*0.029)",
+        "反应釜PH值": "sec = expr.calc('$second')\nexpr.set(6.5 + 0.6 * ((sec % 30) / 30.0))",
+        "反应釜转速": "state = expr.calc('state')\nexpr.set([1200.0, 1000.0, 0.0, 0.0][state] + (expr.calc('$second') % 20) * 0.2)",
+        "原料累计流量": "sec = expr.calc('$second')\nexpr.set(sec * 0.75 + (sec // 120) * 3.0)",
+        "水累计流量": "sec = expr.calc('$second')\nexpr.set(sec * 0.45 + (sec // 100) * 2.0)",
+        "反应斧运行状态": "expr.set(1 if expr.calc('state') in (0, 1) else 0)",
+        "釜进料阀状态": "tick = expr.calc('tick')\nexpr.set(1 if tick < 30 else 0)",
+        "1#原料阀状态": "sec = expr.calc('$second')\nexpr.set(1 if (sec // 8) % 2 == 0 else 0)",
+        "1#原料手自动状态": "expr.set(1)",
+        "2#原料阀状态": "sec = expr.calc('$second')\nexpr.set(1 if (sec // 12) % 2 == 0 else 0)",
+        "2#原料手自动状态": "expr.set(1)",
+        "3#原料阀状态": "sec = expr.calc('$second')\nexpr.set(1 if (sec // 16) % 2 == 0 else 0)",
+        "3#原料手自动状态": "expr.set(1)",
+        "4#原料阀状态": "sec = expr.calc('$second')\nexpr.set(1 if (sec // 20) % 2 == 0 else 0)",
+        "4#原料手自动状态": "expr.set(1)",
+        "水阀状态": "tick = expr.calc('tick')\nexpr.set(1 if tick < 35 else 0)",
+        "水手自动转换": "expr.set(1)",
+        "设备状态": "expr.set(1 if expr.calc('state') in (0, 1) else 0)",
+        "反应釜进水阀": "expr.set(1)",
+        "原料泵状态": "expr.set(1 if expr.calc('1#原料阀状态') or expr.calc('2#原料阀状态') or expr.calc('3#原料阀状态') or expr.calc('4#原料阀状态') else 0)",
+        "水泵状态": "expr.set(expr.calc('水阀状态'))",
+        "加工节拍": "sec = expr.calc('$second')\nprocessed = expr.calc('加工数')\nexpr.set(sec / (processed or 1.0))",
+        "加工数": "sec = expr.calc('$second')\nexpr.set((sec//45)*2 + (0 if sec%45 < 15 else 1 if sec%45 < 30 else 2))",
+        "状态码": "[30,31,32,33][expr.calc('state')]",
+        "报废数": "expr.set(expr.calc('不良品数'))"
+      }
     }
   }
 }
