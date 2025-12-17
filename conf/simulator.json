@@ -650,6 +650,7 @@
         "3#转速设定": "expr.calc('3#原料设定')*2",
         "4#原料设定": "(expr.calc('$second') + 300)%500//5",
         "4#转速设定": "expr.calc('4#原料设定')*2",
+        "水设定": "expr.calc('$second')%500//5",
         "加工节拍": "sec = expr.calc('$second')\nprocessed = expr.calc('加工数')\nexpr.set(sec / (processed or 1.0))",
         "加工数": "sec = expr.calc('$second')\nexpr.set((sec//45)*2 + (0 if sec%45 < 15 else 1 if sec%45 < 30 else 2))",
         "状态码": "[30,31,32,33][expr.calc('state')]",
