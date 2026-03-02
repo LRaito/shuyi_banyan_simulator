@@ -1,0 +1,27 @@
+---
+description: CLI Python 客户端与 API 对应约定
+globs: cli/**/*.py
+alwaysApply: false
+---
+
+# Python CLI 规范
+
+## 职责
+- `cli/simulator_cli.py` 通过 HTTP 调用 banyan_simulator 的 REST API，用于调试、查询与操作
+- 接口路径、参数需与 C++ 端 `APIService`、`SimulatorInterface` 保持一致
+
+## 风格与类型
+- 使用 Python 3，类型注解（如 `def get_providers(self, provider: str = None) -> dict`）
+- 请求封装在 `SimulatorCli` 内，可配置 `Requests`（timeout、proxies 等）
+- URL 编码：`urllib.parse.quote_plus` 对路径段编码，与 C++ API 路由一致
+
+## API 对应关系
+- `get_acceptors` → GET `/acceptors`
+- `get_sessions(id?)` → GET `/sessions` 或 `/sessions/{id}`
+- `get_providers(provider?)` → GET `/providers` 或 `/providers/{provider}` 或 `/providers/{provider}/{key}`
+- `put_providers` / `put_providers_key`、`delete_providers` / `delete_providers_key` 与 C++ 的 put/delete 语义一致
+- 响应解析：优先 `response.json()`，异常时返回 `{"code": status_code, "error": ...}`（如 EXCEPTION_WHAT header）
+
+## 使用方式（与 README 一致）
+- 入口：`./simulator_cli.py <base_url> <command> [args...]`，例如 `./simulator_cli.py http://localhost:6340 get_providers p1`
+- 新增或修改 CLI 命令时，需对应到 C++ 端已有或新增的 API 路径与参数

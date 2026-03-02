@@ -1,0 +1,31 @@
+---
+description: CMake 构建与依赖约定
+globs: **/CMakeLists.txt, cmake/**/*.cmake
+alwaysApply: false
+---
+
+# CMake 构建规范
+
+## 顶层结构
+- 根目录只 `add_subdirectory`：3rdparty、lib、src；不在此处写具体源文件
+- C++ 标准：`set(CMAKE_CXX_STANDARD 14)`，由根 CMakeLists.txt 统一指定
+- 安装与打包（DEB、systemd、conf、cli）在根 CMakeLists.txt 中配置
+
+## 主程序 (src/CMakeLists.txt)
+- 可执行目标名：`banyan_simulator`
+- 源文件显式列出 .cpp 与 .h，便于阅读与增量编译
+- 依赖：`daqbase-common`、`httplib`、`nlohmann-json`、`spdlog`、`pybind11::embed`、`pybind11_json`、`${PYTHON_LIBRARIES}`
+- `find_package(PythonLibs 3 COMPONENTS Interpreter Development REQUIRED)` 在 src 中调用
+- 编译选项：`-fvisibility=hidden` 保持与现有一致
+
+## 库 (lib/)
+- 仅 `add_subdirectory(daqbase_common)`；daqbase_common 不依赖 3rdparty 里的 httplib/json/pybind11
+- 新增库时在 lib 下新建目录并在 lib/CMakeLists.txt 中 add_subdirectory
+
+## 第三方 (3rdparty/)
+- 不修改 3rdparty 内已有代码；仅通过 CMake 引用（如 add_subdirectory 或 find_package）
+- 若新增第三方，放在 3rdparty 下并用独立 CMakeLists 或 cmake 模块集成
+
+## 安装路径
+- 可执行文件：`RUNTIME DESTINATION local/banyan/simulator`
+- 配置与脚本：`conf`、`cli` 安装到同一前缀下；systemd 服务文件安装到 `/lib/systemd/system`

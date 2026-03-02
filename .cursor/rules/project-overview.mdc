@@ -1,0 +1,35 @@
+---
+description: banyan_simulator 项目总览与模块职责
+alwaysApply: true
+---
+
+# banyan_simulator 项目总览
+
+## 项目定位
+工业设备/数据采集模拟器：通过 TCP 与 HTTP API 对外提供模拟数据，支持 Python 表达式动态计算数据（用于测试、联调、演示）。
+
+## 技术栈
+- **语言**: C++14（主程序）、Python 3（CLI 与嵌入式表达式）
+- **构建**: CMake 3.1+
+- **依赖**: libevent（事件循环）、spdlog（日志）、cpp-httplib（HTTP API）、pybind11（嵌入 Python）、nlohmann/json（JSON）、boost（noncopyable 等）
+
+## 目录结构
+- **src/** 主程序：Simulator、APIService、Acceptor/Session、DataProvider、协议与配置
+- **lib/daqbase_common/** 公共库：EventLoop、Timer、工具类（不依赖 3rdparty 业务库）
+- **3rdparty/** 第三方：spdlog、cpp-httplib、pybind11、nlohmann-json（勿改）
+- **cli/** Python 命令行客户端，通过 HTTP 调用模拟器 API
+- **conf/** JSON 配置文件（apiService、acceptors、provider）
+- **cmake/** CMake 模块
+- **docker/**, **systemd/** 部署与服务配置
+
+## 核心模块
+- **Simulator**: 加载配置、管理 EventLoop、Acceptor 列表、DataProvider 映射，实现 SimulatorInterface 供 API 使用
+- **Acceptor/Session**: 按配置创建 TCP 等监听，每个连接一个 Session，与 SimulatorProtocol 配合处理协议
+- **DataProvider**: 抽象数据源（memory、python）；Python 型通过 expr.get/expr.calc/expr.set 在解释器中求值
+- **APIService**: 独立线程运行 HTTP 服务，路由到 SimulatorInterface 的 get/put/post/delete
+- **Config**: 解析 simulator.json，提供 api_service、acceptors、provider 配置
+
+## 开发注意
+- 新增 Acceptor/DataProvider 类型时，在对应 Factory 中注册，保持「配置 type → 实现类」一致
+- 修改协议或 API 时，需与 README、cli 用法及现有 conf 示例对齐
+- 日志与错误处理见 cpp-standards 规则

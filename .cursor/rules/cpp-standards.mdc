@@ -1,0 +1,59 @@
+---
+description: C++ 编码规范与约定
+globs: src/**/*.cpp, src/**/*.h, lib/**/*.cpp, lib/**/*.h
+alwaysApply: false
+---
+
+# C++ 编码规范
+
+## 头文件
+- 使用 `#pragma once`，不使用 include guard
+- 文件头使用 Doxygen 风格：`@file`、`@author`、`@brief`、`@date`
+
+```cpp
+/**
+ * @file example.h
+ * @author Hu Zhiheng (huzh@shuyilink.com)
+ * @brief 简短描述
+ * @date 2022/3/2
+ */
+#pragma once
+```
+
+## 类与命名
+- 禁止拷贝的类继承 `boost::noncopyable`，或显式 `= delete` 拷贝构造/赋值
+- 成员变量使用 `m_` 前缀（如 `m_loop`、`m_config_file_path`）
+- 接口/抽象类用纯虚函数；实现类放在对应子目录（如 acceptor/、session/、data_provider/）
+
+## 所有权与智能指针
+- 多态、可替换组件用 `std::unique_ptr` 持有（如 `std::vector<std::unique_ptr<Acceptor>>`、`std::map<..., std::unique_ptr<DataProvider>>`）
+- 工厂方法返回 `std::unique_ptr<Base>`，由调用方接管
+
+## 日志（spdlog）
+- 使用 `spdlog::warn`、`spdlog::error`、`spdlog::info`、`spdlog::debug`
+- 消息前缀带上类名或模块名，便于排查：`"Simulator::load load config file failed"`、`"TcpAcceptor::init listen on {}:{}"`
+- 异常或错误处记录 `e.what()` 或上下文（如 `spdlog::warn("... exception: {}", e.what())`）
+
+## 错误处理
+- 初始化/加载类操作返回 `bool`，失败时打日志并 `return false`，不抛异常
+- 可选：在关键路径用 `spdlog::error`，一般失败用 `spdlog::warn`
+
+## 配置与 JSON
+- 配置读取统一走 `Config`，使用 `nlohmann::json`；业务代码不直接解析配置文件路径
+- API 与协议中 JSON 与 `DataPair`、provider 数据格式保持一致（见 simulator_protocol / api_service）
+
+## 示例（错误处理 + 日志）
+
+```cpp
+// ✅ 失败时打日志并返回 false
+if (!config.load(m_config_file_path)) {
+    spdlog::warn("Simulator::load load config file failed");
+    return false;
+}
+
+// ✅ 异常时记录原因
+} catch (const std::exception& e) {
+    spdlog::warn("PythonDataProvider::load exception: {}", e.what());
+    return false;
+}
+```

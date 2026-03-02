@@ -656,6 +656,38 @@
         "状态码": "[30,31,32,33][expr.calc('state')]",
         "报废数": "expr.set(expr.calc('不良品数'))"
       }
+    },
+    "welder": {
+      "type": "python",
+      "data": {
+        "tick": "expr.calc('$second')%45",
+        "state": "tick = expr.calc('tick')\nexpr.set(0 if tick < 30 else 1 if tick < 35 else 2 if tick < 40 else 3)",
+        "state_str": "['加工','空转','故障','停机'][expr.calc('state')]",
+        "is_working": "state = expr.calc('state')\nexpr.set(state == 0 or state == 1)",
+        "is_stop": "state = expr.calc('state')\nexpr.set(state == 2 or state == 3)",
+        "设备状态": "[32,34,35,31][expr.calc('state')]",
+        "运行状态": "expr.calc('state')",
+        "监控状态": "expr.calc('tick')%8",
+        "操作模式": "expr.calc('tick')%5",
+        "加工数": "sec = expr.calc('$second')\nexpr.set((sec//45)*2 + (0 if sec%45 < 15 else 1 if sec%45 < 30 else 2))",
+        "不良品数": "expr.calc('$second')//150",
+        "良品数": "expr.calc('加工数') - expr.calc('不良品数')",
+        "合格数": "expr.calc('良品数')",
+        "不合格数": "expr.calc('不良品数')",
+        "报废数": "expr.calc('不良品数')",
+        "产量": "expr.calc('加工数')",
+        "耗电量": "[100, 30, 5, 0][expr.calc('state')]",
+        "耗气量": "[80, 20, 3, 0][expr.calc('state')]",
+        "加工节拍": "expr.calc('$second')/(expr.calc('加工数') or 1)",
+        "总节拍": "expr.calc('$second')/(expr.calc('良品数') or 1)",
+        "产品周期": "expr.calc('加工节拍')",
+        "焊接起弧熄弧": "expr.set(1 if expr.calc('state') == 0 else 0)",
+        "焊接电流": "arc = expr.calc('焊接起弧熄弧')\nexpr.set(arc * (300 + ((expr.calc('$second')*2) % 701)))",
+        "焊接电压": "arc = expr.calc('焊接起弧熄弧')\nexpr.set(arc * (25 + ((expr.calc('$second')*2) % 21)))",
+        "焊接速度": "20 + ((expr.calc('$second')//2) % 81)",
+        "送丝速度": "1.0 + ((expr.calc('$second')//2) % 21) * 0.1",
+        "焊剂覆盖厚度": "30 + (expr.calc('$second') % 21)"
+      }
     }
   }
 }
