@@ -665,7 +665,7 @@
         "state_str": "['加工','空转','故障','停机'][expr.calc('state')]",
         "is_working": "state = expr.calc('state')\nexpr.set(state == 0 or state == 1)",
         "is_stop": "state = expr.calc('state')\nexpr.set(state == 2 or state == 3)",
-        "设备状态": "[32,34,35,31][expr.calc('state')]",
+        "设备状态": "[2,4,5,1][expr.calc('state')]",
         "运行状态": "expr.calc('state')",
         "监控状态": "expr.calc('tick')%8",
         "操作模式": "expr.calc('tick')%5",
